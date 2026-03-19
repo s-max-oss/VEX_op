@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>操作手训练打卡系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #1890ff;
+            color: white;
+            border-radius: 8px;
+        }
+        
+        .form-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        input[type="text"],
+        input[type="password"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        
+        button:hover {
+            background-color: #40a9ff;
+        }
+        
+        .button-group {
+            margin-top: 20px;
+        }
+        
+        .card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .card h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .small-button {
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+        
+        .success {
+            color: #52c41a;
+        }
+        
+        .error {
+            color: #ff4d4f;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .leaderboard-item:first-child {
+            background-color: #fffbe6;
+            font-weight: bold;
+        }
+        
+        .leaderboard-item:nth-child(2) {
+            background-color: #f6ffed;
+        }
+        
+        .leaderboard-item:nth-child(3) {
+            background-color: #e6f7ff;
+        }
+        
+        .user-info {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+        
+        .checkin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .checkin-value {
+            width: 100px;
+            padding: 5px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+        }
+        
+        .admin-section {
+            background-color: #f6ffed;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .admin-section h3 {
+            margin-bottom: 10px;
+            color: #389e0d;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #1890ff;
+        }
+        
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .leaderboard-task {
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 4px;
+        }
+        
+        .leaderboard-task h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>操作手训练打卡系统</h1>
+        </div>
+        
+        <!-- 登录/注册表单 -->
+        <div id="auth-container" class="form-container">
+            <h2>用户登录</h2>
+            <div id="auth-message" class="error"></div>
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" placeholder="请输入密码">
+            </div>
+            <div class="button-group">
+                <button onclick="login()">登录</button>
+                <button onclick="showRegisterForm()">注册新用户</button>
+            </div>
+        </div>
+        
+        <!-- 注册表单 -->
+        <div id="register-container" class="form-container hidden">
+            <h2>用户注册</h2>
+            <div id="register-message" class="error"></div>
+            <div class="form-group">
+                <label for="register-username">用户名</label>
+                <input type="text" id="register-username" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label for="register-password">密码</label>
+                <input type="password" id="register-password" placeholder="请输入密码">
+            </div>
+            <div class="button-group">
+                <button onclick="register()">注册</button>
+                <button onclick="showLoginForm()">返回登录</button>
+            </div>
+        </div>
+        
+        <!-- 主界面 -->
+        <div id="main-container" class="hidden">
+            <div class="user-info">
+                <span id="current-user"></span>
+                <button onclick="logout()">退出登录</button>
+            </div>
+            
+            <!-- 管理员任务管理 -->
+            <div id="admin-section" class="admin-section hidden">
+                <h3>管理员任务管理</h3>
+                <div class="form-group">
+                    <label for="task-name">任务名称</label>
+                    <input type="text" id="task-name" placeholder="输入任务名称">
+                </div>
+                <button onclick="addTask()">添加任务</button>
+            </div>
+            
+            <!-- 管理员成员管理 -->
+            <div id="user-management-section" class="admin-section hidden">
+                <h3>成员管理</h3>
+                <div id="users-list" style="margin-top: 10px;">
+                    <!-- 成员列表将在这里动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 管理员打卡查看 -->
+            <div id="checkin-management-section" class="admin-section hidden">
+                <h3>所有成员打卡情况</h3>
+                <div style="margin-bottom: 10px;">
+                    <select id="checkin-user-select">
+                        <option value="all">所有成员</option>
+                    </select>
+                    <button onclick="loadAllCheckins()">查看</button>
+                </div>
+                <div id="all-checkins" style="margin-top: 10px;">
+                    <!-- 所有成员打卡记录将在这里动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 任务列表 -->
+            <div class="card">
+                <h2>打卡任务</h2>
+                <div id="tasks-list" style="margin-top: 20px;">
+                    <!-- 任务列表将在这里动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 今日打卡 -->
+            <div class="card">
+                <h2>今日打卡</h2>
+                <div id="today-tasks" style="margin-bottom: 20px;">
+                    <!-- 今日任务将在这里动态生成 -->
+                </div>
+                <button onclick="submitCheckin()">提交今日打卡</button>
+            </div>
+            
+            <!-- 历史打卡记录 -->
+            <div class="card">
+                <h2>历史打卡记录</h2>
+                <div style="margin-bottom: 10px;">
+                    <button onclick="showCalendarView()">日历视图</button>
+                    <button onclick="showListView()">列表视图</button>
+                </div>
+                <div id="checkin-history" style="margin-bottom: 20px;">
+                    <!-- 历史记录将在这里动态生成 -->
+                </div>
+                <div id="checkin-calendar" class="hidden" style="margin-bottom: 20px;">
+                    <!-- 日历视图将在这里动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 排行榜 -->
+            <div class="card">
+                <h2>排行榜</h2>
+                <div style="margin-bottom: 10px;">
+                    <button onclick="loadLeaderboard('day')">日排行</button>
+                    <button onclick="loadLeaderboard('week')">周排行</button>
+                </div>
+                <div id="leaderboard">
+                    <!-- 排行榜将在这里动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // API基础URL - 自动使用当前页面的域名
+        const API_BASE_URL = `${window.location.protocol}//${window.location.host}/api`;
+        
+        // 当前用户信息
+        let currentUser = null;
+        
+        // 显示登录表单
+        function showLoginForm() {
+            document.getElementById('auth-container').classList.remove('hidden');
+            document.getElementById('register-container').classList.add('hidden');
+            document.getElementById('main-container').classList.add('hidden');
+        }
+        
+        // 显示注册表单
+        function showRegisterForm() {
+            document.getElementById('auth-container').classList.add('hidden');
+            document.getElementById('register-container').classList.remove('hidden');
+            document.getElementById('main-container').classList.add('hidden');
+        }
+        
+        // 显示主界面
+        function showMainContainer(user) {
+            currentUser = user;
+            document.getElementById('auth-container').classList.add('hidden');
+            document.getElementById('register-container').classList.add('hidden');
+            document.getElementById('main-container').classList.remove('hidden');
+            document.getElementById('current-user').textContent = `当前用户: ${user.username} ${user.is_admin ? '(管理员)' : ''}`;
+            
+            // 显示管理员界面
+            if (user.is_admin) {
+                document.getElementById('admin-section').classList.remove('hidden');
+                document.getElementById('user-management-section').classList.remove('hidden');
+                document.getElementById('checkin-management-section').classList.remove('hidden');
+                loadUsers();
+                loadCheckinUsers();
+            } else {
+                document.getElementById('admin-section').classList.add('hidden');
+                document.getElementById('user-management-section').classList.add('hidden');
+                document.getElementById('checkin-management-section').classList.add('hidden');
+            }
+            
+            loadTasks();
+            if (!user.is_admin) {
+                loadTodayTasks();
+                loadCheckinHistory();
+            } else {
+                // 管理员不显示打卡相关界面
+                document.querySelector('.card:nth-child(4)').classList.add('hidden'); // 今日打卡
+                document.querySelector('.card:nth-child(5)').classList.add('hidden'); // 历史打卡记录
+            }
+            loadLeaderboard();
+        }
+        
+        // 登录
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    showMainContainer(data.user);
+                } else {
+                    document.getElementById('auth-message').textContent = data.message;
+                }
+            } catch (error) {
+                document.getElementById('auth-message').textContent = '登录失败，请检查服务器是否运行';
+                console.error('Login error:', error);
+            }
+        }
+        
+        // 注册
+        async function register() {
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('register-message').textContent = '注册成功，请登录';
+                    setTimeout(showLoginForm, 1000);
+                } else {
+                    document.getElementById('register-message').textContent = data.message;
+                }
+            } catch (error) {
+                document.getElementById('register-message').textContent = '注册失败，请检查服务器是否运行';
+                console.error('Register error:', error);
+            }
+        }
+        
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('user');
+            currentUser = null;
+            showLoginForm();
+        }
+        
+        // 加载成员列表
+        async function loadUsers() {
+            if (!currentUser || !currentUser.is_admin) return;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users`);
+                const users = await response.json();
+                
+                const usersList = document.getElementById('users-list');
+                usersList.innerHTML = '';
+                
+                users.forEach(user => {
+                    if (user.username !== 'admin') { // 不允许删除管理员
+                        const userItem = document.createElement('div');
+                        userItem.className = 'user-item';
+                        userItem.innerHTML = `
+                            <span>${user.username} ${user.is_admin ? '(管理员)' : ''}</span>
+                            <button class="small-button" onclick="deleteUser(${user.id})">删除</button>
+                        `;
+                        usersList.appendChild(userItem);
+                    }
+                });
+            } catch (error) {
+                console.error('Load users error:', error);
+            }
+        }
+        
+        // 删除成员
+        async function deleteUser(userId) {
+            if (!currentUser || !currentUser.is_admin) return;
+            
+            if (confirm('确定要删除这个成员吗？')) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/users/delete`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ id: userId })
+                    });
+                    
+                    const data = await response.json();
+                    if (data.success) {
+                        loadUsers();
+                        loadCheckinUsers();
+                    }
+                } catch (error) {
+                    console.error('Delete user error:', error);
+                    alert('删除成员失败');
+                }
+            }
+        }
+        
+        // 加载打卡用户列表
+        async function loadCheckinUsers() {
+            if (!currentUser || !currentUser.is_admin) return;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users`);
+                const users = await response.json();
+                
+                const userSelect = document.getElementById('checkin-user-select');
+                // 清空除了第一个选项外的所有选项
+                while (userSelect.options.length > 1) {
+                    userSelect.remove(1);
+                }
+                
+                users.forEach(user => {
+                    if (user.username !== 'admin') { // 排除管理员
+                        const option = document.createElement('option');
+                        option.value = user.id;
+                        option.textContent = user.username;
+                        userSelect.appendChild(option);
+                    }
+                });
+            } catch (error) {
+                console.error('Load checkin users error:', error);
+            }
+        }
+        
+        // 加载所有成员打卡情况
+        async function loadAllCheckins() {
+            if (!currentUser || !currentUser.is_admin) return;
+            
+            const userId = document.getElementById('checkin-user-select').value;
+            const allCheckins = document.getElementById('all-checkins');
+            
+            try {
+                let url = `${API_BASE_URL}/checkins`;
+                if (userId !== 'all') {
+                    url += `?user_id=${userId}`;
+                }
+                
+                const response = await fetch(url);
+                const checkins = await response.json();
+                
+                allCheckins.innerHTML = '';
+                if (checkins.length === 0) {
+                    allCheckins.innerHTML = '<p>暂无打卡记录</p>';
+                    return;
+                }
+                
+                // 按用户和日期分组
+                const checkinsByUser = {};
+                checkins.forEach(checkin => {
+                    if (!checkinsByUser[checkin.username]) {
+                        checkinsByUser[checkin.username] = {};
+                    }
+                    if (!checkinsByUser[checkin.username][checkin.date]) {
+                        checkinsByUser[checkin.username][checkin.date] = [];
+                    }
+                    checkinsByUser[checkin.username][checkin.date].push(checkin);
+                });
+                
+                // 显示打卡记录
+                Object.keys(checkinsByUser).forEach(username => {
+                    const userSection = document.createElement('div');
+                    userSection.style.marginBottom = '20px';
+                    userSection.innerHTML = `<h4>${username}</h4>`;
+                    
+                    Object.keys(checkinsByUser[username]).sort().reverse().forEach(date => {
+                        const dateSection = document.createElement('div');
+                        dateSection.style.marginLeft = '20px';
+                        dateSection.style.marginBottom = '10px';
+                        dateSection.innerHTML = `<h5>${date}</h5>`;
+                        
+                        checkinsByUser[username][date].forEach(checkin => {
+                            const checkinItem = document.createElement('div');
+                            checkinItem.className = 'checkin-item';
+                            checkinItem.innerHTML = `
+                                <span>${checkin.task_name}</span>
+                                <span>${checkin.time}秒</span>
+                            `;
+                            dateSection.appendChild(checkinItem);
+                        });
+                        
+                        userSection.appendChild(dateSection);
+                    });
+                    
+                    allCheckins.appendChild(userSection);
+                });
+            } catch (error) {
+                console.error('Load all checkins error:', error);
+                allCheckins.innerHTML = '<p>加载打卡记录失败</p>';
+            }
+        }
+        
+        // 添加任务
+        async function addTask() {
+            if (!currentUser || !currentUser.is_admin) return;
+            
+            const taskName = document.getElementById('task-name').value;
+            
+            if (!taskName) {
+                alert('请填写任务名称');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/tasks`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name: taskName })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    loadTasks();
+                    loadTodayTasks();
+                    
+                    // 清空表单
+                    document.getElementById('task-name').value = '';
+                }
+            } catch (error) {
+                console.error('Add task error:', error);
+                alert('添加任务失败');
+            }
+        }
+        
+        // 编辑任务
+        async function editTask(taskId) {
+            if (!currentUser || !currentUser.is_admin) return;
+            
+            const tasks = await fetchTasks();
+            const task = tasks.find(t => t.id === taskId);
+            
+            if (task) {
+                const newName = prompt('请输入新的任务名称:', task.name);
+                
+                if (newName) {
+                    try {
+                        const response = await fetch(`${API_BASE_URL}/tasks/edit`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ id: taskId, name: newName })
+                        });
+                        
+                        const data = await response.json();
+                        if (data.success) {
+                            loadTasks();
+                            loadTodayTasks();
+                        }
+                    } catch (error) {
+                        console.error('Edit task error:', error);
+                        alert('编辑任务失败');
+                    }
+                }
+            }
+        }
+        
+        // 删除任务
+        async function deleteTask(taskId) {
+            if (!currentUser || !currentUser.is_admin) return;
+            
+            if (confirm('确定要删除这个任务吗？')) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/tasks/delete`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ id: taskId })
+                    });
+                    
+                    const data = await response.json();
+                    if (data.success) {
+                        loadTasks();
+                        loadTodayTasks();
+                    }
+                } catch (error) {
+                    console.error('Delete task error:', error);
+                    alert('删除任务失败');
+                }
+            }
+        }
+        
+        // 获取任务列表
+        async function fetchTasks() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/tasks`);
+                return await response.json();
+            } catch (error) {
+                console.error('Fetch tasks error:', error);
+                return [];
+            }
+        }
+        
+        // 加载任务列表
+        async function loadTasks() {
+            const tasks = await fetchTasks();
+            const tasksList = document.getElementById('tasks-list');
+            
+            tasksList.innerHTML = '';
+            tasks.forEach(task => {
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item';
+                
+                let actions = '';
+                if (currentUser && currentUser.is_admin) {
+                    actions = `
+                        <div class="task-actions">
+                            <button class="small-button" onclick="editTask(${task.id})">编辑</button>
+                            <button class="small-button" onclick="deleteTask(${task.id})">删除</button>
+                        </div>
+                    `;
+                }
+                
+                taskItem.innerHTML = `
+                    <span>${task.name}</span>
+                    ${actions}
+                `;
+                tasksList.appendChild(taskItem);
+            });
+        }
+        
+        // 加载今日任务
+        async function loadTodayTasks() {
+            const tasks = await fetchTasks();
+            const todayTasks = document.getElementById('today-tasks');
+            const today = new Date().toISOString().split('T')[0];
+            
+            // 获取今日打卡记录
+            let todayCheckins = {};
+            try {
+                const response = await fetch(`${API_BASE_URL}/checkins?user_id=${currentUser.id}&date=${today}`);
+                const checkins = await response.json();
+                checkins.forEach(checkin => {
+                    todayCheckins[checkin.task_id] = checkin.time;
+                });
+            } catch (error) {
+                console.error('Fetch checkins error:', error);
+            }
+            
+            todayTasks.innerHTML = '';
+            tasks.forEach(task => {
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item';
+                const currentTime = todayCheckins[task.id] || '';
+                
+                taskItem.innerHTML = `
+                    <div style="display: flex; flex-direction: column;">
+                        <span>${task.name}</span>
+                        <small style="color: #666;">今日: ${new Date().toISOString().split('T')[0]}</small>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <input type="number" class="checkin-value" data-task-id="${task.id}" value="${currentTime}" placeholder="输入时间(秒)">
+                        <button class="small-button" onclick="submitSingleCheckin(${task.id}, this)">提交</button>
+                    </div>
+                `;
+                todayTasks.appendChild(taskItem);
+            });
+        }
+        
+        // 提交单个任务打卡
+        async function submitSingleCheckin(taskId, button) {
+            if (currentUser && currentUser.is_admin) {
+                alert('管理员不需要打卡');
+                return;
+            }
+            
+            const today = new Date().toISOString().split('T')[0];
+            const input = document.querySelector(`.checkin-value[data-task-id="${taskId}"]`);
+            const time = parseInt(input.value);
+            
+            if (isNaN(time) || time <= 0) {
+                alert('请输入有效的时间（秒）');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/checkins`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: currentUser.id,
+                        task_id: taskId,
+                        date: today,
+                        time: time
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('打卡成功！');
+                    loadCheckinHistory();
+                    loadLeaderboard();
+                } else {
+                    alert(`打卡失败: ${data.message}`);
+                }
+            } catch (error) {
+                console.error('Submit checkin error:', error);
+                alert('打卡失败');
+            }
+        }
+        
+        // 提交今日打卡
+        async function submitCheckin() {
+            if (currentUser && currentUser.is_admin) {
+                alert('管理员不需要打卡');
+                return;
+            }
+            
+            const today = new Date().toISOString().split('T')[0];
+            const checkinInputs = document.querySelectorAll('#today-tasks input[type="number"]');
+            let success = true;
+            
+            for (const input of checkinInputs) {
+                const taskId = parseInt(input.dataset.taskId);
+                const time = parseInt(input.value);
+                
+                if (!isNaN(time) && time > 0) {
+                    try {
+                        await fetch(`${API_BASE_URL}/checkins`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                user_id: currentUser.id,
+                                task_id: taskId,
+                                date: today,
+                                time: time
+                            })
+                        });
+                    } catch (error) {
+                        console.error('Submit checkin error:', error);
+                        success = false;
+                    }
+                }
+            }
+            
+            if (success) {
+                alert('打卡成功！');
+                loadCheckinHistory();
+                loadLeaderboard();
+            } else {
+                alert('部分打卡失败');
+            }
+        }
+        
+        // 显示列表视图
+        function showListView() {
+            document.getElementById('checkin-history').classList.remove('hidden');
+            document.getElementById('checkin-calendar').classList.add('hidden');
+        }
+        
+        // 显示日历视图
+        async function showCalendarView() {
+            document.getElementById('checkin-history').classList.add('hidden');
+            document.getElementById('checkin-calendar').classList.remove('hidden');
+            await generateCalendar();
+        }
+        
+        // 生成日历视图
+        async function generateCalendar() {
+            const calendarContainer = document.getElementById('checkin-calendar');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/checkins?user_id=${currentUser.id}`);
+                const checkins = await response.json();
+                
+                // 按日期分组打卡记录
+                const checkinsByDate = {};
+                checkins.forEach(checkin => {
+                    if (!checkinsByDate[checkin.date]) {
+                        checkinsByDate[checkin.date] = [];
+                    }
+                    checkinsByDate[checkin.date].push(checkin);
+                });
+                
+                // 获取当前月份
+                const now = new Date();
+                const currentYear = now.getFullYear();
+                const currentMonth = now.getMonth();
+                
+                // 生成日历
+                calendarContainer.innerHTML = '';
+                
+                // 标题
+                const monthNames = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+                const title = document.createElement('h3');
+                title.textContent = `${currentYear}年 ${monthNames[currentMonth]}`;
+                calendarContainer.appendChild(title);
+                
+                // 星期标题
+                const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+                const weekdayRow = document.createElement('div');
+                weekdayRow.style.display = 'grid';
+                weekdayRow.style.gridTemplateColumns = 'repeat(7, 1fr)';
+                weekdayRow.style.textAlign = 'center';
+                weekdayRow.style.fontWeight = 'bold';
+                weekdayRow.style.marginBottom = '10px';
+                
+                weekdays.forEach(day => {
+                    const dayElement = document.createElement('div');
+                    dayElement.textContent = day;
+                    weekdayRow.appendChild(dayElement);
+                });
+                calendarContainer.appendChild(weekdayRow);
+                
+                // 计算月份天数和第一天是星期几
+                const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+                const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
+                
+                // 生成日期网格
+                const calendarGrid = document.createElement('div');
+                calendarGrid.style.display = 'grid';
+                calendarGrid.style.gridTemplateColumns = 'repeat(7, 1fr)';
+                calendarGrid.style.gap = '5px';
+                
+                // 添加上个月的占位日期
+                for (let i = 0; i < firstDayOfMonth; i++) {
+                    const emptyDay = document.createElement('div');
+                    emptyDay.style.height = '60px';
+                    emptyDay.style.padding = '5px';
+                    calendarGrid.appendChild(emptyDay);
+                }
+                
+                // 添加当月日期
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const dayElement = document.createElement('div');
+                    dayElement.style.height = '60px';
+                    dayElement.style.padding = '5px';
+                    dayElement.style.border = '1px solid #ddd';
+                    dayElement.style.borderRadius = '4px';
+                    dayElement.style.position = 'relative';
+                    
+                    // 日期数字
+                    const dayNumber = document.createElement('div');
+                    dayNumber.textContent = day;
+                    dayElement.appendChild(dayNumber);
+                    
+                    // 检查是否有打卡记录
+                    if (checkinsByDate[dateStr]) {
+                        // 有打卡记录
+                        dayElement.style.backgroundColor = '#f6ffed';
+                        dayElement.style.borderColor = '#b7eb8f';
+                        
+                        // 显示打卡任务数量
+                        const taskCount = document.createElement('div');
+                        taskCount.textContent = `${checkinsByDate[dateStr].length}个任务`;
+                        taskCount.style.fontSize = '10px';
+                        taskCount.style.color = '#52c41a';
+                        taskCount.style.marginTop = '5px';
+                        dayElement.appendChild(taskCount);
+                    } else {
+                        // 无打卡记录
+                        dayElement.style.backgroundColor = '#fff1f0';
+                        dayElement.style.borderColor = '#ffccc7';
+                    }
+                    
+                    // 添加点击事件，显示当天的打卡详情
+                    dayElement.addEventListener('click', () => {
+                        showDateDetails(dateStr, checkinsByDate[dateStr]);
+                    });
+                    
+                    calendarGrid.appendChild(dayElement);
+                }
+                
+                calendarContainer.appendChild(calendarGrid);
+                
+            } catch (error) {
+                console.error('Generate calendar error:', error);
+                calendarContainer.innerHTML = '<p>加载日历失败</p>';
+            }
+        }
+        
+        // 显示日期详情
+        function showDateDetails(date, checkins) {
+            if (!checkins || checkins.length === 0) {
+                alert(`${date} 没有打卡记录`);
+                return;
+            }
+            
+            let details = `${date} 打卡记录：\n\n`;
+            checkins.forEach(checkin => {
+                details += `${checkin.task_name}: ${checkin.time}秒\n`;
+            });
+            
+            alert(details);
+        }
+        
+        // 加载历史打卡记录
+        async function loadCheckinHistory() {
+            const checkinHistory = document.getElementById('checkin-history');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/checkins?user_id=${currentUser.id}`);
+                const checkins = await response.json();
+                
+                checkinHistory.innerHTML = '';
+                if (checkins.length === 0) {
+                    checkinHistory.innerHTML = '<p>暂无打卡记录</p>';
+                    return;
+                }
+                
+                // 按日期分组
+                const checkinsByDate = {};
+                checkins.forEach(checkin => {
+                    if (!checkinsByDate[checkin.date]) {
+                        checkinsByDate[checkin.date] = [];
+                    }
+                    checkinsByDate[checkin.date].push(checkin);
+                });
+                
+                // 显示历史记录
+                Object.keys(checkinsByDate).sort().reverse().forEach(date => {
+                    const dateSection = document.createElement('div');
+                    dateSection.style.marginBottom = '15px';
+                    dateSection.innerHTML = `<h4>${date}</h4>`;
+                    
+                    checkinsByDate[date].forEach(checkin => {
+                        const checkinItem = document.createElement('div');
+                        checkinItem.className = 'checkin-item';
+                        checkinItem.innerHTML = `
+                            <span>${checkin.task_name}</span>
+                            <span>${checkin.time}秒</span>
+                        `;
+                        dateSection.appendChild(checkinItem);
+                    });
+                    
+                    checkinHistory.appendChild(dateSection);
+                });
+            } catch (error) {
+                console.error('Load checkin history error:', error);
+                checkinHistory.innerHTML = '<p>加载历史记录失败</p>';
+            }
+        }
+        
+        // 加载排行榜
+        async function loadLeaderboard(type = 'day') {
+            const leaderboard = document.getElementById('leaderboard');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/leaderboard?type=${type}`);
+                const data = await response.json();
+                
+                leaderboard.innerHTML = '';
+                if (data.length === 0) {
+                    leaderboard.innerHTML = `<p>暂无${type === 'day' ? '日' : '周'}排行数据</p>`;
+                    return;
+                }
+                
+                // 按任务分组
+                const leaderboardByTask = {};
+                data.forEach(item => {
+                    if (!leaderboardByTask[item.task_id]) {
+                        leaderboardByTask[item.task_id] = {
+                            name: item.task_name,
+                            users: []
+                        };
+                    }
+                    leaderboardByTask[item.task_id].users.push({
+                        username: item.username,
+                        time: item.best_time || item.time,
+                        date: item.date
+                    });
+                });
+                
+                // 显示排行榜
+                Object.values(leaderboardByTask).forEach(taskData => {
+                    const taskSection = document.createElement('div');
+                    taskSection.className = 'leaderboard-task';
+                    taskSection.innerHTML = `<h4>${taskData.name}</h4>`;
+                    
+                    taskData.users.forEach((user, index) => {
+                        const leaderboardItem = document.createElement('div');
+                        leaderboardItem.className = 'leaderboard-item';
+                        leaderboardItem.innerHTML = `
+                            <span>${index + 1}. ${user.username}</span>
+                            <span>${user.time}秒</span>
+                            ${user.date ? `<span>${user.date}</span>` : ''}
+                        `;
+                        taskSection.appendChild(leaderboardItem);
+                    });
+                    
+                    leaderboard.appendChild(taskSection);
+                });
+            } catch (error) {
+                console.error('Load leaderboard error:', error);
+                leaderboard.innerHTML = `<p>加载${type === 'day' ? '日' : '周'}排行榜失败</p>`;
+            }
+        }
+        
+        // 初始化
+        function init() {
+            const savedUser = localStorage.getItem('user');
+            if (savedUser) {
+                showMainContainer(JSON.parse(savedUser));
+            } else {
+                showLoginForm();
+            }
+        }
+        
+        // 页面加载完成后初始化
+        window.onload = init;
+    </script>
+</body>
+</html>
